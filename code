@@ -8,42 +8,78 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'sans-serif'),
-      home: const LoginPage(),
+      title: 'Art App',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        useMaterial3: true,
+      ),
+      home: const SignUpPage(),
     );
   }
 }
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
-  @override
-  State<LoginPage> createState() => _LoginPageState();
+// ══════════════════════════════════════════
+// SHARED TEXT FIELD
+// ══════════════════════════════════════════
+
+Widget buildTextField({
+  required TextEditingController controller,
+  required String label,
+  required String hint,
+  Widget? suffix,
+  bool obscure = false,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+      const SizedBox(height: 6),
+      Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF2F2F2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: TextField(
+          controller: controller,
+          obscureText: obscure,
+          decoration: InputDecoration(
+            hintText: hint,
+            suffixIcon: suffix,
+            border: InputBorder.none,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
-class _LoginPageState extends State<LoginPage> {
-  final _userController = TextEditingController(text: 'Malak Hussien');
-  final _passController = TextEditingController(text: 'mjkdjdjkdkdd');
-  bool _obscure  = true;
-  bool _remember = false;
-  bool _loading  = false;
+// ══════════════════════════════════════════
+// SIGN UP PAGE
+// ══════════════════════════════════════════
 
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
   @override
-  void dispose() {
-    _userController.dispose();
-    _passController.dispose();
-    super.dispose();
-  }
+  State<SignUpPage> createState() => _SignUpPageState();
+}
 
-  void _onLogin() async {
+class _SignUpPageState extends State<SignUpPage> {
+  final _nameCtrl  = TextEditingController(text: 'Malak Hussien');
+  final _emailCtrl = TextEditingController(text: 'malak@gmail.com');
+  final _passCtrl  = TextEditingController(text: 'mjkdjdjkdkdd');
+  bool _obscure = true;
+  bool _loading = false;
+
+  void _onSignUp() async {
     setState(() => _loading = true);
     await Future.delayed(const Duration(seconds: 2));
     setState(() => _loading = false);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Logged in successfully!'),
-        backgroundColor: Colors.green,
-      ),
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomePage()),
     );
   }
 
@@ -53,117 +89,72 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'welcome',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Please enter your details to continue',
-                style: TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-              const SizedBox(height: 36),
+              const Text('sign up',
+                  style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue)),
+              const SizedBox(height: 32),
 
-              const Text('Username', style: TextStyle(fontSize: 13, color: Colors.grey)),
-              const SizedBox(height: 6),
-              _buildTextField(
-                controller: _userController,
+              buildTextField(
+                controller: _nameCtrl,
+                label: 'username',
                 hint: 'Malak Hussien',
-                suffix: const Icon(Icons.check, color: Colors.blue, size: 20),
+                suffix:
+                    const Icon(Icons.check, color: Colors.green, size: 20),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              const Text('password', style: TextStyle(fontSize: 13, color: Colors.grey)),
-              const SizedBox(height: 6),
-              _buildTextField(
-                controller: _passController,
+              buildTextField(
+                controller: _emailCtrl,
+                label: 'Email',
+                hint: 'malak@gmail.com',
+                suffix:
+                    const Icon(Icons.check, color: Colors.green, size: 20),
+              ),
+              const SizedBox(height: 16),
+
+              buildTextField(
+                controller: _passCtrl,
+                label: 'Password',
                 hint: '••••••••',
                 obscure: _obscure,
-                suffix: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'strong',
-                      style: TextStyle(fontSize: 11, color: Colors.green[600]),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        size: 18, color: Colors.grey,
-                      ),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () {},
-                  child: const Text(
-                    'Forgot password ?',
-                    style: TextStyle(fontSize: 12, color: Colors.red),
+                suffix: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 18,
+                    color: Colors.grey,
                   ),
+                  onPressed: () =>
+                      setState(() => _obscure = !_obscure),
                 ),
               ),
-              const SizedBox(height: 20),
-
-              Row(
-                children: [
-                  const Text('Remember me', style: TextStyle(fontSize: 13)),
-                  const Spacer(),
-                  Switch(
-                    value: _remember,
-                    onChanged: (v) => setState(() => _remember = v),
-                    activeColor: Colors.green[600],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              RichText(
-                text: const TextSpan(
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
-                  children: [
-                    TextSpan(text: 'By continuing your account you agree to our '),
-                    TextSpan(
-                      text: 'Term and Condition',
-                      style: TextStyle(color: Colors.blue, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: _loading ? null : _onLogin,
+                  onPressed: _loading ? null : _onSignUp,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     foregroundColor: Colors.white,
-                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   child: _loading
-                    ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                    : const Text(
-                        'Login',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
+                      ? const CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2)
+                      : const Text('sign up',
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -172,27 +163,131 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+}
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    Widget? suffix,
-    bool obscure = false,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
+// ══════════════════════════════════════════
+// HOME PAGE 
+// ══════════════════════════════════════════
+
+class ArtItem {
+  final String title, price, category;
+  final Color color;
+  const ArtItem(this.title, this.price, this.category, this.color);
+}
+
+const _artItems = [
+  ArtItem('Art Piece 1', '\$120', '2024', Color(0xFF6A5ACD)),
+  ArtItem('Art Piece 2', '\$85', '2025', Color(0xFFE87040)),
+  ArtItem('Art Piece 3', '\$200', '2024', Color(0xFF2ECC71)),
+  ArtItem('Art Piece 4', '\$150', '2025', Color(0xFFE74C3C)),
+];
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String _filter = 'All';
+  final _filters = ['All', '2024', '2025'];
+
+  List<ArtItem> get _filtered => _filter == 'All'
+      ? _artItems
+      : _artItems.where((e) => e.category == _filter).toList();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F8F8),
+
+      //
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const SignUpPage()),
+            );
+          },
+        ),
+        title: const Text('Home', style: TextStyle(color: Colors.black)),
+        centerTitle: true,
       ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscure,
-        style: const TextStyle(fontSize: 14),
-        decoration: InputDecoration(
-          hintText: hint,
-          suffixIcon: suffix,
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: _filters.map((f) {
+                return GestureDetector(
+                  onTap: () => setState(() => _filter = f),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color:
+                          _filter == f ? Colors.blue : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.blue),
+                    ),
+                    child: Text(
+                      f,
+                      style: TextStyle(
+                        color: _filter == f
+                            ? Colors.white
+                            : Colors.blue,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+
+            const SizedBox(height: 16),
+
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(12),
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                ),
+                itemCount: _filtered.length,
+                itemBuilder: (_, i) {
+                  final item = _filtered[i];
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisAlignment:
+                          MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.image,
+                            size: 40, color: item.color),
+                        const SizedBox(height: 10),
+                        Text(item.title),
+                        Text(item.price,
+                            style: const TextStyle(
+                                color: Colors.blue)),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
